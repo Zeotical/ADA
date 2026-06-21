@@ -30,6 +30,14 @@ private:
 
 public:
     LinkedList() { firstNode = nullptr; }
+    ~LinkedList() {
+    Node* current = firstNode;
+    while (current != nullptr) {
+        Node* next = current->next;
+        delete current;
+        current = next;
+    }
+}
 
     void insertAtFront(long long key, string value)
     {
@@ -113,7 +121,7 @@ public:
     long long getLastKey()
     {
         long long lastKey;
-
+        if (firstNode == nullptr) return -1;
         Node *lastNode = firstNode;
         while (lastNode->next != NULL)
             {
@@ -151,39 +159,45 @@ public:
         return key % table.size();
     }
 
-    long long bestCaseTarget(long long totalBuckets)
+    long long bestCaseTarget()
     {
-                long long shortestListSize = 1;
+                long long shortestListSize = 999999999;
                 long long  bestBucket = -1;
 
-        for (int i = 0; i < totalBuckets; i++)
+        for (int i = 0; i < table.size(); i++)
         {
-            long long currentSize = table[i].listSize();
-            if (currentSize == 1)
-                return table[i].getFirstKey();
-            else if(currentSize < shortestListSize && currentSize!= 0) {
-                shortestListSize = currentSize;
-                bestBucket = i;
-            }
+            //long long currentSize = table[i].listSize();
+            // if (currentSize == 1)
+            //     return table[i].getFirstKey();
+            // else if(currentSize < shortestListSize && currentSize!= 0) {
+            //     shortestListSize = currentSize;
+            //     bestBucket = i;
+            // }
+
+            if (table[i].listSize() > 0) 
+        {
+            return table[i].getFirstKey(); 
         }
-          if (bestBucket != -1)
-        return table[bestBucket].getFirstKey();
+        }
+        //   if (bestBucket != -1) {
+        // return table[bestBucket].getFirstKey();}
         return -1;
     }
 
-    long long worstCaseTarget(long long totalBuckets)
+    long long worstCaseTarget()
     {
         long long longestListSize = 0;
-        long long bucketNum = 0;
-        for (int i = 0; i < totalBuckets; i++)
+        long long bucketNum = -1;
+        for (int i = 0; i < table.size(); i++)
         
         {
-            long long currentSize = table[i].listSize();
-            if (currentSize > longestListSize){
-            longestListSize = currentSize;
+            long long currentListSize = table[i].listSize();
+            if (currentListSize > longestListSize){
+            longestListSize = currentListSize;
             bucketNum = i; 
         }
         }
+        if (bucketNum == -1) return -1;
         return table[bucketNum].getLastKey() ;
     }
 };
@@ -214,14 +228,15 @@ long long BiggerPrime(long long numOfElements)
 int main()
 {
     // num of buckets =  1.3 times the number of keys to be inserted then we take this number and find a prime number bigger than it
-    long long n = 1000; // number of elements in dataset
+    long long n = 10000000; // number of elements in dataset
     HashTable hashTable(BiggerPrime(n));
     string fileLine;
-    long long target = 1000000197;
     double x = 0, y = 0, z = 0;
     long long keyToStore;
     string valueToStore;
 vector <long long> keyVector;
+// cout << "Enter number of elements in dataset: ";
+// cin >> n;
     // Open Dataset file
     inputFile.open("dataset_" + to_string(n) +".csv");
     // Open Output file
@@ -229,13 +244,25 @@ vector <long long> keyVector;
 
     while (getline(inputFile, fileLine))
     {
-        outputFile << fileLine << endl;
         keyToStore = stoll(fileLine.substr(0, 10));
         valueToStore = fileLine.substr(11, 15);
         hashTable.insert(keyToStore, valueToStore);
         keyVector.push_back(keyToStore);
     }
 
+    // Best Case Timing
+        long long bestKey = hashTable.bestCaseTarget();
+    auto bestTimeStart = chrono::steady_clock::now();
+    for (int i = 0; i < n; i++)
+    {
+        hashTable.findTarget(bestKey);
+    }
+    auto bestTimeEnd = chrono::steady_clock::now();
+
+    chrono::duration<double> bestDuration = bestTimeEnd - bestTimeStart;
+
+    x = bestDuration.count();
+    
     // Average Case Timing
     auto start = chrono::steady_clock::now();
 
@@ -247,23 +274,11 @@ vector <long long> keyVector;
     chrono::duration<double> duration = end - start;
 
     y = duration.count();
-    // Best Case Timing
-    auto bestTimeStart = chrono::steady_clock::now();
-    long long bestKey = hashTable.bestCaseTarget(n);
-    for (int i = 0; i < n; i++)
-    {
-        hashTable.findTarget(bestKey);
-    }
-    auto bestTimeEnd = chrono::steady_clock::now();
 
-    chrono::duration<double> bestDuration = bestTimeEnd - bestTimeStart;
-
-    x = bestDuration.count();
 
     // Worse Case Timing
-
+    long long worstKey = hashTable.worstCaseTarget();
     auto worstTimeStart = chrono::steady_clock::now();
-    long long worstKey = hashTable.worstCaseTarget(n);
     for (int i = 0; i < n; i++)
     {
         hashTable.findTarget(worstKey);
@@ -273,9 +288,15 @@ vector <long long> keyVector;
     chrono::duration<double> worstDuration = worstTimeEnd - worstTimeStart;
 
     z = worstDuration.count();
+
+    // Total time for n searches in each case
     outputFile << "Best case time: " << fixed << setprecision(10) << x << " seconds" << endl;
     outputFile << "Average case time: " << y << " seconds" << endl;
     outputFile << "Worst case time: " << z << " seconds" << endl;
+
+    cout << "Best case time: " << fixed << setprecision(10) << x << " seconds" << endl;
+    cout << "Average case time: " << y<< " seconds" << endl;
+    cout << "Worst case time: " << z  << " seconds" << endl;
 
     return 0;
 }
