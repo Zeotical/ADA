@@ -153,11 +153,21 @@ public:
 
     long long bestCaseTarget(long long totalBuckets)
     {
+                long long shortestListSize = 1;
+                long long  bestBucket = -1;
+
         for (int i = 0; i < totalBuckets; i++)
         {
-            if (table[i].listSize() == 1)
+            long long currentSize = table[i].listSize();
+            if (currentSize == 1)
                 return table[i].getFirstKey();
+            else if(currentSize < shortestListSize && currentSize!= 0) {
+                shortestListSize = currentSize;
+                bestBucket = i;
+            }
         }
+          if (bestBucket != -1)
+        return table[bestBucket].getFirstKey();
         return -1;
     }
 
