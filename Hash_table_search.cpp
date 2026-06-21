@@ -71,6 +71,20 @@ bool findTarget(long long target){
     }
     return found;
 }
+
+long long listSize (){
+long long size = 0;
+ if(firstNode == nullptr) return size ;
+ else {  
+    Node* lastNode = firstNode;
+    size = 1;
+    while(lastNode->next != NULL) {
+        lastNode = lastNode->next;
+        size++;
+    }
+return size;
+}
+}
 };
 
 // Hash Table Implementation
@@ -115,22 +129,27 @@ while(!isPrime(biggerPrime)){
 return biggerPrime;
 }
 
+    //go thru the vector and find the 1st place where the linked list size is only 1 and then use that as target
+
+// double bestTime(){
+//     while(vector's linked lis != 1 && 0) {
+//         if(vector's linked list size is 1)
+//         node->key = target key;
+//         }
+// }
 int main() {
    // num of buckets =  1.3 times the number of keys to be inserted then we take this number and find a prime number bigger than it
   long long n = 1000; // number of elements in dataset
   HashTable hashTable(BiggerPrime(n));
   string fileLine;
   long long target = 1000000197;
-  long long x = 0,y = 0,z = 0;
+  double x = 0,y = 0,z = 0;
   long long keyToStore;
   string valueToStore;
-  clock_t start, end;
     double cpu_time_used;
-    
-    
 
   //Open Dataset file
-  inputFile.open("temp_dataset.csv");
+  inputFile.open("dataset.csv");
 //   inputFile.open("dataset_" + to_string(n) +".csv");
   //Open Output file
   outputFile.open("hash_table_search_ " + to_string(n) + ".txt");
@@ -145,29 +164,21 @@ int main() {
     inputFile.clear();
     inputFile.seekg(0);
 
-    double min_time;
-    double max_time;
-    double avg_time;
-    double total_time;
+    auto start = chrono::steady_clock::now();
 
     while (getline (inputFile, fileLine)) {
-        // start = clock();
-auto start = chrono::steady_clock::now();
         keyToStore = stoll(fileLine.substr(0,10));
         hashTable.findTarget(keyToStore);
-        // end = clock();
-        // cpu_time_used = end - start;
-        if(cpu_time_used < min_time) min_time = cpu_time_used;
-        if (cpu_time_used > max_time) max_time = cpu_time_used;
-        total_time += cpu_time_used;
-        avg_time = total_time / n;
     }
+
+
     auto end = chrono::steady_clock::now(); 
+
     chrono::duration<double> duration = end - start; 
-  
-  outputFile << "Best case time: " << (double) cpu_time_used/CLOCKS_PER_SEC << " seconds" << endl;
-  outputFile << "Average case time: " << y << " seconds" << endl;
-  outputFile << "Worst case time: " << z << " seconds" << endl;
+    y = duration.count();
+    outputFile << "Best case time: " << x << " seconds" << endl;
+    outputFile << "Average case time: " << y << " seconds" << endl;
+    outputFile << "Worst case time: " << z << " seconds" << endl;
 
   return 0;
 }
