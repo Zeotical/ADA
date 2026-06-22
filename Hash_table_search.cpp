@@ -9,6 +9,7 @@
 #include <cmath>
 #include <chrono>
 #include <iomanip>
+#include <emmintrin.h>
 using namespace std;
 
 ifstream inputFile;
@@ -129,6 +130,10 @@ public:
             }
         return lastNode->key;
     }
+
+    Node* getHead() {
+        return firstNode;
+    }
 };
 
 // Hash Table Implementation
@@ -200,6 +205,17 @@ public:
         if (bucketNum == -1) return -1;
         return table[bucketNum].getLastKey() ;
     }
+
+    long long getHashedKey(long long key){
+
+        return hashFunc(key);
+    }
+
+
+    LinkedList& getListInBucket(long long index){
+
+        return table[index];
+    }
 };
 bool isPrime(long long num)
 {
@@ -225,6 +241,20 @@ long long BiggerPrime(long long numOfElements)
     return biggerPrime;
 }
 
+//Once one search is done the cpu caches everything so subsequent searches would be faster to return it to a "cold" state we need to flush
+void flushKeyFromCache(long long key, HashTable& ht) {
+    long long bucketIndex = ht.getHashedKey(key);
+    
+    LinkedList& list = ht.getListInBucket(bucketIndex);
+
+        _mm_clflush(&list);
+    
+    Node* current = list.getHead();
+    while (current != nullptr) {
+        _mm_clflush(current); // Flushes the node structure (key, value, next pointer)
+        current = current->next;
+    }
+}
 int main()
 {
     // num of buckets =  1.3 times the number of keys to be inserted then we take this number and find a prime number bigger than it
@@ -276,12 +306,14 @@ vector <long long> keyVector;
     y = duration.count();
 
 
+
     // Worse Case Timing
     long long worstKey = hashTable.worstCaseTarget();
     auto worstTimeStart = chrono::steady_clock::now();
     for (int i = 0; i < n; i++)
-    {
+    {flushKeyFromCache(worstKey, hashTable);
         hashTable.findTarget(worstKey);
+
     }
     auto worstTimeEnd = chrono::steady_clock::now();
 
@@ -291,12 +323,12 @@ vector <long long> keyVector;
 
     // Total time for n searches in each case
     outputFile << "Best case time: " << fixed << setprecision(10) << x << " seconds" << endl;
-    outputFile << "Average case time: " << y << " seconds" << endl;
-    outputFile << "Worst case time: " << z << " seconds" << endl;
+    outputFile << "Average case time: " << fixed << setprecision(10) <<  y << " seconds" << endl;
+    outputFile << "Worst case time: " << fixed << setprecision(10) << z << " seconds" << endl;
 
-    cout << "Best case time: " << fixed << setprecision(10) << x << " seconds" << endl;
-    cout << "Average case time: " << y<< " seconds" << endl;
-    cout << "Worst case time: " << z  << " seconds" << endl;
+    cout << "Best case time:     " << fixed << setprecision(10) << x << " seconds" << endl;
+    cout << "Average case time: " << fixed << setprecision(10) << y<< " seconds" << endl;
+    cout << "Worst case time: " << fixed << setprecision(10) << z  << " seconds" << endl;
 
     return 0;
 }
