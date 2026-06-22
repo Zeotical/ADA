@@ -285,6 +285,7 @@ vector <long long> keyVector;
     auto bestTimeStart = chrono::steady_clock::now();
     for (int i = 0; i < n; i++)
     {
+        flushKeyFromCache(bestKey, hashTable);
         hashTable.findTarget(bestKey);
     }
     auto bestTimeEnd = chrono::steady_clock::now();
